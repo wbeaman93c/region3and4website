@@ -31,7 +31,7 @@ function pending(req:any){
 setInterval(()=>{for(const [key,user] of sessions)if(user.expires<=Date.now())sessions.delete(key)},600000).unref()
 app.use((req,res,next)=>{
  res.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Cache-Control':'no-store'})
- if(req.method==='POST'&&(req.headers['sec-fetch-site']&&!['same-origin','none'].includes(req.headers['sec-fetch-site'])||req.headers.origin&&req.headers.origin!=='https://'+req.headers.host&&!(process.env.LOCAL_TEST==='1'&&!process.env.RAILWAY_ENVIRONMENT_ID&&req.headers.origin==='http://'+req.headers.host)))return res.sendStatus(403)
+ if(req.method==='POST'&&(req.headers['sec-fetch-site']&&!['same-origin','none'].includes(req.headers['sec-fetch-site'])||req.headers.origin&&!(req.headers.origin==='null'&&req.headers['sec-fetch-site']==='same-origin')&&req.headers.origin!=='https://'+req.headers.host&&!(process.env.LOCAL_TEST==='1'&&!process.env.RAILWAY_ENVIRONMENT_ID&&req.headers.origin==='http://'+req.headers.host)))return res.sendStatus(403)
  next()
 })
 app.get('/version',(_,res)=>res.type('text/plain').send('RSP 7.0 | Owner minimum 6 characters | TDOT HELP icon | High-contrast shift bar'))
