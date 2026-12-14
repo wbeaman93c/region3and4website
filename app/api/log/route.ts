@@ -7,6 +7,7 @@ export async function GET(req:Request){
  return reply(rows.results.map((r:any)=>{
   const data=JSON.parse(r.data)
   if(data.kind==='stay')delete data.home
+  else delete data.shift
   return {...data,id:r.id,version:r.version}
  }))
 }
@@ -28,7 +29,7 @@ export async function POST(req:Request){
   if(/^[=+@-]|[\u0000-\u001f]/.test(data[k]))return deny(400)
  }
  if(data.kind==='stay')delete data.home
- delete data.shift
+ else delete data.shift
  if(timing(data).issue)return deny(400)
  const raw=JSON.stringify(Object.fromEntries(Object.entries(data).filter(([k])=>['kind','region','operator','unit','incident','date','dispatch','arrival','end','home','shift'].includes(k))))
  const result=id?await db().prepare('UPDATE records SET data=?,version=version+1 WHERE id=? AND version=?').bind(raw,id,version).run():await db().prepare('INSERT INTO records VALUES (?,1,?)').bind(crypto.randomUUID(),raw).run()
