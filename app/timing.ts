@@ -6,9 +6,9 @@ export function timing(r:Record<string,string>){
  const start=minutes(r.dispatch)
  const overnight=start>=cutoff||start<morning
  const stay=r.kind==='stay'
- if(stay===overnight){
-  result.switchTo=overnight?'event':'stay'
-  result.issue=overnight?'Dispatches from 2230 through 0559 are On-Call.':'Dispatches from 0600 through 2229 qualify as Stay-Overs only if work continues past 2230.'
+ if(!stay&&!overnight){
+  result.switchTo='stay'
+  result.issue='On-Call dispatches are 2230 through 0559. Use Stay-Over for dispatches at other times.'
   return result
  }
  const finish=stay?r.end:r.home||r.end
