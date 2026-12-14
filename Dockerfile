@@ -1,8 +1,9 @@
 FROM node:24-bookworm-slim AS build
 WORKDIR /app
-# Only use the complete release, even if older source folders are present.
-ADD rsp-v7.tar.gz /app/
-RUN npm ci --include=dev --no-audit --no-fund && npm run build && npm test && npm prune --omit=dev --no-audit --no-fund
+COPY package*.json ./
+RUN npm ci --include=dev --no-audit --no-fund
+COPY . .
+RUN npm run build && npm test && npm prune --omit=dev --no-audit --no-fund
 
 FROM node:24-bookworm-slim
 WORKDIR /app
