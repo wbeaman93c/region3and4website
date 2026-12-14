@@ -11,4 +11,5 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/drizzle ./drizzle
 COPY --from=build /app/server.mjs ./
-CMD ["node","server.mjs"]
+COPY boot.mjs ./
+CMD ["node","boot.mjs"]

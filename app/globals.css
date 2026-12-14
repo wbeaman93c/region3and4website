@@ -287,3 +287,12 @@ button{font-weight:650}
 .noticeEdit input,.noticeEdit textarea{display:block;width:100%;border:1px solid #9baebe;border-radius:8px;margin-top:6px;font:400 16px/1.45 'Public Sans',sans-serif;padding:10px;color:inherit;background:white;resize:vertical}
 .noticeEdit form>div{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap}
 .noticeEdit button[type=submit]{background:var(--mark);color:var(--midnight)}
+.accountPanel form,.accountPanel .member,.accountPanel .tempBox{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:14px 0}
+.accountPanel form{align-items:flex-end}
+.accountPanel label,.accountPanel .member>div:first-child{flex:1 1 220px;overflow-wrap:anywhere}
+.accountPanel input{display:block;font:16px/1.4 system-ui;padding:10px;width:100%;margin-top:5px;border:1px solid #95a8b9;border-radius:7px}
+.accountPanel p{line-height:1.5;color:#40576e}
+.accountPanel button[type=submit],.accountPanel .tempBox button{color:var(--midnight);background:var(--mark)}
+.accountPanel .tempBox{background:#eff5fa;padding:18px;border-radius:10px}
+.accountPanel .tempBox input{font-family:monospace;flex:1 1 270px;min-width:0}
+.accountPanel .tempBox p{width:100%;margin:0}

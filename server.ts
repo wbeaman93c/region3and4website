@@ -1,3 +1,4 @@
+import {change,checkStored,manage} from './accounts'
 import express from 'express'
 import {rateLimit} from 'express-rate-limit'
 import {randomBytes,createHash,timingSafeEqual} from 'node:crypto'
@@ -14,13 +15,17 @@ for(const [key,value] of Object.entries(process.env)){
  }
 }
 if(!process.env.OWNER_PASSWORD||process.env.SUPERVISOR_OWNER)throw Error('Set OWNER_PASSWORD. The owner username is reserved.')
-const sessions=new Map<string,{name:string,expires:number}>()
+const sessions=new Map<string,{name:string,expires:number,temporary:boolean}>()
 const digest=(v:string)=>createHash('sha256').update(v).digest()
 const cookie='__Host-rsp'
 const token=(req:any)=>req.headers.cookie?.match(/(?:^|; *)__Host-rsp=([a-f0-9]{64})(?:;|$)/)?.[1]
 function username(req:any){
  const user=sessions.get(token(req))
- return user&&user.expires>Date.now()?user.name:''
+ return user&&!user.temporary&&user.expires>Date.now()?user.name:''
+}
+function pending(req:any){
+ const user=sessions.get(token(req))
+ return user?.temporary&&user.expires>Date.now()?user.name:''
 }
 setInterval(()=>{for(const [key,user] of sessions)if(user.expires<=Date.now())sessions.delete(key)},600000).unref()
 app.use((req,res,next)=>{
@@ -29,21 +34,41 @@ app.use((req,res,next)=>{
  next()
 })
 app.get('/health',(_,res)=>res.send('OK'))
-const page=(message:string)=>'<!doctype html><html lang="en"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RSP sign in</title><style>body{background:#091f35;color:white;font:16px system-ui;margin:auto;max-width:370px;padding:10vh 24px}input,button{padding:13px;width:100%;box-sizing:border-box;margin:8px 0 20px;font:inherit;border:none;border-radius:7px}button{background:#dbf640;cursor:pointer;font-weight:bold}a{color:white}</style><img src="/tdot-help.webp" width="78" alt="HELP"><h1>Supervisor sign in</h1><p>'+message+'</p><form method="post"><label>Username<input name="user" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button>Sign in</button></form><a href="/">Return home</a></html>'
+const page=(message:string)=>'<!doctype html><html lang="en"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RSP sign in</title><style>body{background:#091f35;color:white;font:16px system-ui;margin:auto;max-width:370px;padding:10vh 24px}img{background:radial-gradient(white 62%,transparent 63%)}input,button{padding:13px;width:100%;box-sizing:border-box;margin:8px 0 20px;font:inherit;border:none;border-radius:7px}button{background:#dbf640;cursor:pointer;font-weight:bold}a{color:white}</style><img src="/tdot-help.webp" width="78" alt="HELP"><h1>Supervisor sign in</h1><p>'+message+'</p><form method="post"><label>Username<input name="user" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button>Sign in</button></form><a href="/">Return home</a></html>'
 app.get('/login',(_,res)=>res.send(page('Tennessee Rural Service Patrol')))
-app.post('/login',rateLimit({limit:20,windowMs:600000}),express.urlencoded({extended:false,limit:'3kb'}),(req,res)=>{
+app.post('/login',rateLimit({limit:40,windowMs:600000,skipSuccessfulRequests:true}),express.urlencoded({extended:false,limit:'3kb'}),(req,res)=>{
  const name=String(req.body?.user||'').trim().toLowerCase(),pass=credentials.get(name)
+ const stored=checkStored(name,String(req.body?.password||""))
  const ok=timingSafeEqual(digest(String(req.body?.password||'')),digest(pass||''))
- if(!ok||!pass)return res.status(401).send(page('Check your username and password.'))
+ if(stored?!stored.ok:(!pass||!ok))return res.status(401).send(page('Check your username and password.'))
  sessions.delete(token(req))
  const id=randomBytes(32).toString('hex')
- sessions.set(id,{name,expires:Date.now()+28800000})
- res.cookie(cookie,id,{httpOnly:true,secure:true,sameSite:'lax',path:'/',maxAge:28800000}).redirect(303,'/')
+ const temporary=!!stored?.temporary
+ sessions.set(id,{name,temporary,expires:Date.now()+(temporary?600000:28800000)})
+ res.cookie(cookie,id,{httpOnly:true,secure:true,sameSite:'lax',path:'/',maxAge:temporary?600000:28800000}).redirect(303,temporary?'/password':'/')
 })
 app.get('/logout',(req,res)=>{
  sessions.delete(token(req))
  res.clearCookie(cookie,{httpOnly:true,secure:true,sameSite:'lax',path:'/'}).redirect('/')
 })
+function revoke(name:string){
+ for(const [key,value] of sessions)if(value.name===name)sessions.delete(key)
+}
+const passwordPage=(error='')=>page(error).replace('Supervisor sign in','Set your password').replace(/<form.*?<\/form>/,'<form method="post"><label>New password (16 or more characters)<input type="password" minlength="16" maxlength="128" autocomplete="new-password" name="password" required></label><label>Confirm password<input type="password" name="confirm" maxlength="128" autocomplete="new-password" required></label><button>Save and return to sign in</button></form>').replace('href="/"','href="/logout"')
+app.get('/password',(req,res)=>pending(req)?res.send(passwordPage()):res.redirect('/login'))
+app.post('/password',express.urlencoded({extended:false,limit:'3kb'}),(req,res)=>{
+ const name=pending(req)
+ if(!name)return res.redirect(303,'/login')
+ const pw=req.body?.password
+ if(typeof pw!=='string'||pw.trim().length<16||pw.length>128||pw!==req.body.confirm||!change(name,pw))return res.status(400).send(passwordPage('Choose a different password with 16 to 128 characters and enter it twice.'))
+ revoke(name)
+ res.redirect(303,'/login')
+})
+app.post('/api/supervisors',rateLimit({limit:45,windowMs:60000}),express.json({limit:'2kb'}),(req,res)=>{
+ if(username(req)!=='owner'||!req.is('application/json'))return res.sendStatus(403)
+ return manage(req.body,res,credentials,revoke)
+})
+app.get('/ready',(_,res)=>res.send('Ready'))
 app.use('/api',express.text({type:'application/json',limit:'20kb'}))
 const limit=rateLimit({limit:120,windowMs:60000})
 for(const [name,route] of Object.entries({access,log,notices})){

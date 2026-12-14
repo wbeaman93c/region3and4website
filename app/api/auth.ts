@@ -4,8 +4,8 @@ import {join} from 'node:path'
 const dir=process.env.RAILWAY_VOLUME_MOUNT_PATH||process.env.DATA_DIR
 if(!dir||process.env.RAILWAY_ENVIRONMENT_ID&&!process.env.RAILWAY_VOLUME_MOUNT_PATH)throw Error('Mount a Railway volume at /data before starting.')
 mkdirSync(dir,{recursive:true})
-const sql=new DatabaseSync(join(dir,'operations.sqlite'))
-sql.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS migrations(name TEXT PRIMARY KEY)')
+export const sql=new DatabaseSync(join(dir,'operations.sqlite'))
+sql.exec('PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS migrations(name TEXT PRIMARY KEY)')
 for(const name of readdirSync('drizzle').filter(n=>n.endsWith('.sql')).sort()){
  if(sql.prepare('SELECT name FROM migrations WHERE name=?').get(name))continue
  sql.exec('BEGIN')
