@@ -1,0 +1,22 @@
+<svg viewBox="0 0 900 240" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#679ec6"/><stop offset=".58" stop-color="#ffcd92"/><stop offset="1" stop-color="#fa9353"/></linearGradient>
+<linearGradient id="fade"><stop stop-color="#102f54"/><stop offset=".54" stop-color="#102f54" stop-opacity="0"/></linearGradient>
+<path id="pine" d="M0 0L-7 19L-4 18L-12 32L-7 31L-16 48L-2 46V55H2V46L16 48L7 31L12 32L4 18L7 19Z"/>
+<g id="grove"><use href="#pine" x="12" y="20"/><use href="#pine" x="30" y="10"/><use href="#pine" x="51" y="24"/><use href="#pine" x="67" y="5"/><use href="#pine" x="85" y="17"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0H900V240H0Z"/>
+<circle cx="605" cy="97" r="47" fill="#ffefb8"/>
+<path fill="#ffe0af" d="M353 59l69-4 12-6 36 4 15 4 52 3ZM638 72l58-5 28-10 29 4 24 7 49 4ZM447 87l140-2-75-4Z"/>
+<path fill="#8793aa" d="M0 83L330 72L448 117L495 95L529 90L589 112L652 84L679 89L782 41L900 59V240H0"/>
+<path fill="#527da1" d="M0 90L322 50L418 89L462 96L520 126L580 120L629 108L659 110L745 77L787 81L900 41V240H0"/>
+<path fill="#305c83" d="M0 54L350 98L420 123L440 120L543 148L613 136L700 117L799 92L900 56V240H0"/>
+<g fill="#193f63"><path d="M0 77L420 139L547 153L593 148L741 132L900 72V240H0"/><use href="#grove" transform="translate(680 114) scale(.48)"/><use href="#grove" transform="translate(728 86) scale(.72)"/><use href="#grove" transform="translate(800 44)"/></g>
+<path fill="#d68648" d="M298 240Q420 198 544 178Q647 162 541 151Q667 156 627 172Q599 183 815 240"/>
+<path fill="#293f58" d="M326 240Q435 198 551 178Q645 162 541 151Q654 158 616 173Q584 184 778 240"/>
+<path fill="none" stroke="#fff3cd" stroke-width="2" d="M362 240Q450 199 558 178Q644 162 541 151Q650 158 609 173Q576 185 742 240"/>
+<path fill="#ffb444" d="M502 240Q514 207 579 178Q638 160 541 151Q639 160 581 178Q520 207 513 240"/>
+<path fill="none" stroke="white" stroke-width="3" d="M615 242l-9-13m-6-10-5-8m-3-8-2-6m-1-6 1-4"/>
+<g fill="#0c2949"><path d="M0 120L345 151L494 174L255 240H0M900 140L660 174L840 240H900"/><use href="#grove" transform="translate(320 112)"/><use href="#grove" transform="translate(413 143) scale(.5)"/><use href="#grove" transform="translate(690 114) scale(.8)"/><use href="#grove" transform="translate(756 68) scale(1.45)"/><use href="#pine" transform="translate(874 6) scale(3.1)"/></g>
+<path fill="url(#fade)" d="M0 0H900V240H0Z"/>
+</svg>
