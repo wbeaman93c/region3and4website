@@ -28,6 +28,12 @@ async function api(path,code,cookie='',data){
 }
 try{
  await start()
+ assert.match(await (await fetch(base+'/version')).text(),/Owner minimum 6/)
+ for(const path of ['/','/login']){
+  const html=await (await fetch(base+path)).text()
+  assert.match(html,/rsp-help-v7.png/)
+ }
+ assert.equal((await fetch(base+'/rsp-help-v7.png')).headers.get('content-type'),'image/png')
  const owner=await login('owner',password),test=await login('test',superpass)
  assert.equal((await api('access',200,owner,{})).role,'owner')
  assert.equal((await api('access',200,test,{})).role,'operator')

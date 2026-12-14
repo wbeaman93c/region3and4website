@@ -17,11 +17,11 @@ if(issues.length){
  console.error('SETUP REQUIRED:',issues.join(' '))
  createServer((req,res)=>{
   res.setHeader('Cache-Control','no-store')
-  if(req.url==='/help-tab.png'){res.setHeader('Content-Type','image/png');res.end(readFileSync('dist/help-tab.png'));return}
+  if(req.url==='/rsp-help-v7.png'){res.setHeader('Content-Type','image/png');res.end(readFileSync('dist/rsp-help-v7.png'));return}
   if(req.url==='/health'){res.end('Process running. Setup required.');return}
   res.statusCode=503
   if(req.url!=='/'){res.end('Service unavailable');return}
   res.setHeader('Content-Type','text/html; charset=utf-8')
-  res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><title>RSP setup</title><link rel="icon" type="image/png" sizes="32x32" href="/help-tab.png"><link rel="apple-touch-icon" href="/icon192.png?v=5"><body style="background:#091f35;color:white;font:17px/1.6 system-ui;max-width:560px;margin:12vh auto;padding:22px"><strong style="color:#dbf640">TENNESSEE RURAL SERVICE PATROL</strong><h1>Setup required</h1><p>Submissions are unavailable. No records are being collected.</p><ul>'+issues.map(x=>'<li>'+x+'</li>').join('')+'</ul><p>Apply changes in Railway, then redeploy this service.</p></body>')
+  res.end('<!doctype html><meta name="viewport" content="width=device-width, initial-scale=1"><title>RSP setup</title><link rel="icon" type="image/png" sizes="32x32" href="/rsp-help-v7.png"><link rel="apple-touch-icon" href="/icon192.png?v=5"><body style="background:#091f35;color:white;font:17px/1.6 system-ui;max-width:560px;margin:12vh auto;padding:22px"><strong style="color:#dbf640">TENNESSEE RURAL SERVICE PATROL</strong><h1>Setup required</h1><p>Submissions are unavailable. No records are being collected.</p><ul>'+issues.map(x=>'<li>'+x+'</li>').join('')+'</ul><p>Apply changes in Railway, then redeploy this service.</p></body>')
  }).listen(Number(env.PORT||3000),'0.0.0.0')
 }

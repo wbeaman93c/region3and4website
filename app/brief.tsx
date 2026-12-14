@@ -18,7 +18,7 @@ function Shift(){
  const left=end-(now<360?now+1440:now)
  return <article className="shiftCard"><h3><Clock3/>Current shift</h3><b>{title}</b><span>{range} CT</span>
  <div className="shiftLine"><i style={{width:(1-left/(end-start))*100+'%'}}/></div>
- <div className="shiftCountdown">{until} in {Math.floor(left/60)>0?Math.floor(left/60)+'h ':''}{left%60}m</div></article>
+ <div className="shiftCountdown"><div>{until} in</div><strong>{Math.floor(left/60)>0?Math.floor(left/60)+'h ':''}{left%60}m</strong></div></article>
 }
 import {labels,type Section,type Notice,type defaults} from './notices'
 
