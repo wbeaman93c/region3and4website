@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os'
 import {once} from 'node:events'
 import assert from 'node:assert/strict'
 import {randomUUID} from 'node:crypto'
-const superpass=randomUUID(),dir=mkdtempSync(tmpdir()+'/rsp-'),password=randomUUID(),base='http://127.0.0.1:34179'
+const superpass=randomUUID(),dir=mkdtempSync(tmpdir()+'/rsp-'),password=randomUUID().slice(0,6),base='http://127.0.0.1:34179'
 let child
 async function start(){
  child=spawn(process.execPath,['boot.mjs'],{env:{PATH:process.env.PATH,RAILWAY_VOLUME_MOUNT_PATH:dir,RAILWAY_ENVIRONMENT_ID:'test',OWNER_PASSWORD:password,SUPERVISOR_TEST:superpass,PORT:'34179'},stdio:'inherit'})
@@ -53,9 +53,17 @@ try{
  assert.equal(changed.status,303)
  const fresh=await login('new.user',final)
  await api('log',200,fresh)
- await api('notices',403,fresh,draft)
+ for(const section of ['bulletin','safety','recognition','events']){
+  const current=(await api('notices',200))[section]
+  const update={...current,section,message:'Published by supervisor'}
+  await api('notices',200,fresh,update)
+  assert.equal((await api('notices',200))[section].message,update.message)
+ }
+ await api('supervisors',403,fresh,{uid:'test',action:'disable'})
+ await api('access',403,fresh,{uid:'new.user',role:'owner'})
  await api('supervisors',200,owner,{...create,action:'disable'})
  await api('log',403,fresh)
+ await api('notices',403,fresh,draft)
  await api('supervisors',200,owner,{...create,action:'enable'})
  await stop();await start()
  const restored=await login('new.user',final)

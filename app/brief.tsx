@@ -18,7 +18,7 @@ function Shift(){
  const left=end-(now<360?now+1440:now)
  return <article className="shiftCard"><h3><Clock3/>Current shift</h3><b>{title}</b><span>{range} CT</span>
  <div className="shiftLine"><i style={{width:(1-left/(end-start))*100+'%'}}/></div>
- <small>{until} in {Math.floor(left/60)>0?Math.floor(left/60)+'h ':''}{left%60}m</small></article>
+ <div className="shiftCountdown">{until} in {Math.floor(left/60)>0?Math.floor(left/60)+'h ':''}{left%60}m</div></article>
 }
 import {labels,type Section,type Notice,type defaults} from './notices'
 
@@ -34,7 +34,7 @@ function Editor({section,initial,finish}:{section:Section,initial:Notice,finish:
   try{
    const response=await fetch('/api/notices',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({section,...draft})})
    if(response.ok){finish(await response.json());return}
-   warn(response.status===409?'This section changed elsewhere. Copy your text, cancel, then refresh before editing again.':response.status===403?'Sign in with the owner account to publish.':'Could not publish. Check the fields and try again.')
+   warn(response.status===409?'This section changed elsewhere. Copy your text, cancel, then refresh before editing again.':response.status===403?'Sign in as a supervisor or canPublish to publish.':'Could not publish. Check the fields and try again.')
   }catch{warn('Connection lost. Check the homepage before retrying.')}finally{save(false)}
  }
  return <dialog ref={modal} className="noticeEdit" aria-labelledby="editHeading" onCancel={e=>{e.preventDefault();if(!busy)finish()}}>
@@ -49,11 +49,11 @@ function Editor({section,initial,finish}:{section:Section,initial:Notice,finish:
  </form></dialog>
 }
 
-export default function Brief({owner}:{owner:boolean}){
+export default function Brief({canPublish}:{canPublish:boolean}){
  const [items,update]=useState<typeof defaults|null>(null),[failed,fail]=useState(false)
  const [editing,edit]=useState<Section|null>(null),[status,say]=useState('')
  useEffect(()=>{
-  if(editing&&owner)return
+  if(editing&&canPublish)return
   let request:AbortController|undefined
   async function load(){
    request?.abort()
@@ -69,20 +69,20 @@ export default function Brief({owner}:{owner:boolean}){
   const id=setInterval(load,60000)
   window.addEventListener('focus',load)
   return()=>{request?.abort();clearInterval(id);window.removeEventListener('focus',load)}
- },[editing,owner])
- const control=(key:Section)=>owner&&items?<button className="editNotice" aria-label={'Edit '+labels[key]} onClick={()=>{say('');edit(key)}}><Pencil/>Edit</button>:null
+ },[editing,canPublish])
+ const control=(key:Section)=>canPublish&&items?<button className="editNotice" aria-label={'Edit '+labels[key]} onClick={()=>{say('');edit(key)}}><Pencil/>Edit</button>:null
  const card=(key:'bulletin'|'safety')=>{
   const item=items?.[key]
   return <article><h3>{key==='bulletin'?<Megaphone/>:<ShieldCheck/>}{labels[key]}{control(key)}</h3>
   {item?<><b>{item.title}</b><p>{item.message}</p>{item.extra&&<details key={item.revision}><summary>See example <ChevronDown/></summary><p>{item.extra}</p></details>}</>:<p>{failed?'Notice unavailable.':'Loading…'}</p>}</article>
  }
  return <section className="rspBrief" aria-label="Patrol updates">
- {owner&&editing&&items&&<Editor section={editing} initial={items[editing]} finish={notice=>{
+ {canPublish&&editing&&items&&<Editor section={editing} initial={items[editing]} finish={notice=>{
   if(notice){update({...items,[editing]:notice});say(labels[editing]+' published.')}
   edit(null)
  }}/>}
  {failed&&<p role="alert">Couldn’t refresh the notices. Check your connection. Updates retry automatically.</p>}
- {owner&&status&&<p role="status">{status}</p>}
+ {canPublish&&status&&<p role="status">{status}</p>}
  <div className="briefGrid">{card('bulletin')}<Shift/>{card('safety')}</div>
  <div className="briefMore">
  <details><summary><Route/>Patrol coverage<ChevronDown/></summary><p><strong>Region 3 · Middle Tennessee</strong><br/>I-24, I-40, I-65 and I-840</p><p><strong>Region 4 · West Tennessee</strong><br/>I-40 and I-269</p></details>

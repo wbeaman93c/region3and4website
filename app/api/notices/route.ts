@@ -1,4 +1,4 @@
-import {account,db,deny,reply,validPost} from '../auth'
+import {account,manager,db,deny,reply,validPost} from '../auth'
 import {defaults,type Section} from '../../notices'
 export async function GET(){
  const result={...defaults}
@@ -7,7 +7,7 @@ export async function GET(){
  return reply(result)
 }
 export async function POST(req:Request){
- if(!validPost(req)||(await account(req))?.role!=='owner')return deny()
+ if(!validPost(req)||!manager(await account(req)))return deny()
  const body=await req.json().catch(()=>null) as Record<string,unknown>|null
  if(typeof body?.section!=='string'||!Object.hasOwn(defaults,body.section))return deny(400)
  const {section,revision}=body

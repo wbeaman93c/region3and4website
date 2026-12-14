@@ -10,7 +10,8 @@ app.disable('x-powered-by')
 const credentials=new Map<string,string>()
 for(const [key,value] of Object.entries(process.env)){
  if(key==='OWNER_PASSWORD'||/^SUPERVISOR_[A-Z0-9_]+$/.test(key)){
-  if(!value||value.length<16)throw Error('Use a password of at least 16 characters for '+key)
+  const minimum=key==='OWNER_PASSWORD'?6:16
+  if(!value||value.length<minimum)throw Error('Use a password of at least '+minimum+' characters for '+key)
   credentials.set(key==='OWNER_PASSWORD'?'owner':key.slice(11).toLowerCase(),value)
  }
 }
@@ -34,7 +35,7 @@ app.use((req,res,next)=>{
  next()
 })
 app.get('/health',(_,res)=>res.send('OK'))
-const page=(message:string)=>'<!doctype html><html lang="en"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RSP sign in</title><style>body{background:#091f35;color:white;font:16px system-ui;margin:auto;max-width:370px;padding:10vh 24px}img{background:radial-gradient(white 62%,transparent 63%)}input,button{padding:13px;width:100%;box-sizing:border-box;margin:8px 0 20px;font:inherit;border:none;border-radius:7px}button{background:#dbf640;cursor:pointer;font-weight:bold}a{color:white}</style><img src="/tdot-help.webp" width="78" alt="HELP"><h1>Supervisor sign in</h1><p>'+message+'</p><form method="post"><label>Username<input name="user" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button>Sign in</button></form><a href="/">Return home</a></html>'
+const page=(message:string)=>'<!doctype html><html lang="en"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RSP sign in</title><link rel="icon" type="image/png" sizes="32x32" href="/help-tab.png"><link rel="apple-touch-icon" href="/icon192.png?v=5"><style>body{background:#091f35;color:white;font:16px system-ui;margin:auto;max-width:370px;padding:10vh 24px}img{background:radial-gradient(white 62%,transparent 63%)}input,button{padding:13px;width:100%;box-sizing:border-box;margin:8px 0 20px;font:inherit;border:none;border-radius:7px}button{background:#dbf640;cursor:pointer;font-weight:bold}a{color:white}</style><img src="/tdot-help.webp" width="78" alt="HELP"><h1>Supervisor sign in</h1><p>'+message+'</p><form method="post"><label>Username<input name="user" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button>Sign in</button></form><a href="/">Return home</a></html>'
 app.get('/login',(_,res)=>res.send(page('Tennessee Rural Service Patrol')))
 app.post('/login',rateLimit({limit:40,windowMs:600000,skipSuccessfulRequests:true}),express.urlencoded({extended:false,limit:'3kb'}),(req,res)=>{
  const name=String(req.body?.user||'').trim().toLowerCase(),pass=credentials.get(name)

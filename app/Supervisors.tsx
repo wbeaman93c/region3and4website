@@ -17,7 +17,7 @@ export default function Supervisors({members,refresh}:{members:Record<string,any
   finally{wait(false)}
  }
  return <details className="panel permissions accountPanel" onToggle={e=>{if(!e.currentTarget.open){reveal('');tell('')}}}><summary>Manage supervisors</summary>
- <p>Supervisors can view, edit and export entries for both regions. Only you can manage accounts and publish notices.</p>
+ <p>Supervisors can view, edit and export entries for both regions. They can also publish public homepage updates. Only you can manage accounts.</p>
  {note&&<p role="status">{note}</p>}
  {secret?<div className="tempBox"><strong>Temporary password</strong>
  <p>Share this privately. It appears only here. The supervisor must choose a new password at first sign-in.</p>
