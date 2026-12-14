@@ -49,12 +49,12 @@ function TrafficMap(){
  <iframe title="TDOT SmartWay traffic and incidents" src={smartway} referrerPolicy="no-referrer" allowFullScreen/>
  </section>
 }
-const cols=[['date','Date',CalendarDays],['operator','Operator Name',UserRound],['dispatch','Dispatch Time',Radio],['arrival','Arrival Time',MapPin],['end','End Time',Clock3],['home','Home Time (On Call)',House],['unit','Truck #',Truck],['incident','SWCS/CE #',Hash]] as const
+const cols=[['date','Date',CalendarDays],['operator','Operator Name',UserRound],['dispatch','Dispatch Time',Radio],['arrival','Arrival Time',MapPin],['end','End Time',Clock3],['shift','Scheduled Shift End (Stay-Over)',Clock3],['home','Home Time (On Call)',House],['unit','Truck #',Truck],['incident','SWCS/CE #',Hash]] as const
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'America/Chicago'})
 const blank=()=>({date:today(),region:"",operator:'',unit:'',incident:'',dispatch:'',arrival:'',end:'',home:''})
 type Row=Record<string,string>
 const duration=(r:Row)=>timing(r).duration
-function show(r:Row,k:string){if(k==="home"&&r.kind==="stay")return "";const v=r[k]||'';return k==='date'?v.slice(5,7)+'/'+v.slice(8)+'/'+v.slice(0,4):v.replace(':','')}
+function show(r:Row,k:string){if(k==="home"&&r.kind==="stay")return "";if(k==="shift"&&r.kind==="stay")return (r.shift||'22:30').replace(':','');if(k==="shift")return "";const v=r[k]||'';return k==='date'?v.slice(5,7)+'/'+v.slice(8)+'/'+v.slice(0,4):v.replace(':','')}
 export default function App(){
  const [role,setRole]=useState(''),[members,setMembers]=useState<Row[]>([])
  const identity=useRef(''),serial=useRef(0)
@@ -115,13 +115,13 @@ export default function App(){
  :null
  ):<>
  <section className="panel formCard"><div className="formtop"><h2><NotebookPen/>{r.id?'Edit':'New'} {label}</h2><div className="switch">{['event','stay'].map((v,i)=><button key={v} aria-pressed={kind===v} disabled={busy} onClick={()=>{K(v);N('')}}>{i?'Stay-Over':'On-Call'}</button>)}</div></div>
- <div className="timeInfo"><Clock3/><span>{stay?'For dispatches before 2230, extra time starts at 2230 and runs to End Time.':'On-Call runs from 2230 to 0600. Time counts from dispatch to Home Time, or End Time if Home Time is blank, up to 0600.'}</span></div>
- <form autoComplete="off" onSubmit={submit}><fieldset disabled={busy}><div className="regionField" role="group" aria-label="Region"><span>Region</span><div>{['3','4'].map(value=><label key={value}><input type="radio" name="region" required value={value} checked={region===value} onChange={()=>update({...r,region:value})}/>Region {value}</label>)}</div></div>{cols.filter(([k])=>!stay||k!=='home').map(([k,l,Icon])=>{
+ <div className="timeInfo"><Clock3/><span>{stay?'Extra time runs from the Scheduled Shift End (default 2230) to End Time. No minimum or maximum, and End Time may be after midnight.':'On-Call runs from 2230 to 0600. Time counts from dispatch to Home Time, or End Time if Home Time is blank, up to 0600.'}</span></div>
+ <form autoComplete="off" onSubmit={submit}><fieldset disabled={busy}><div className="regionField" role="group" aria-label="Region"><span>Region</span><div>{['3','4'].map(value=><label key={value}><input type="radio" name="region" required value={value} checked={region===value} onChange={()=>update({...r,region:value})}/>Region {value}</label>)}</div></div>{cols.filter(([k])=>k==='home'?!stay:k==='shift'?stay:true).map(([k,l,Icon])=>{
  const type=k==='date'?'date':['operator','unit','incident'].includes(k)?'text':'time'
- return <label key={k}>{l}<div className="field"><Icon/><input aria-label={l} type={type} required={['date','operator','unit','incident','dispatch'].includes(k)} pattern={type==='text'?'.*\\S.*':undefined} maxLength={100} inputMode={k==='unit'?'numeric':undefined} placeholder={k==='operator'?'Enter full name':k==='unit'?'Truck number':'SWCS/CE number'} value={r[k]||''} onChange={e=>update({...r,[k]:e.target.value})}/></div></label>})}
+ return <label key={k}>{l}<div className="field"><Icon/><input aria-label={l} type={type} required={['date','operator','unit','incident','dispatch'].includes(k)} pattern={type==='text'?'.*\\S.*':undefined} maxLength={100} inputMode={k==='unit'?'numeric':undefined} placeholder={k==='operator'?'Enter full name':k==='unit'?'Truck number':'SWCS/CE number'} value={r[k]||(k==='shift'?'22:30':'')} onChange={e=>update({...r,[k]:e.target.value})}/></div></label>})}
  <label className="extra">Extra Time<output aria-live="polite">{calc.duration||'—'}</output></label>
  </fieldset>
- {calc.issue&&<div className="timing" role="alert">{calc.issue}{calc.switchTo&&<button type="button" onClick={()=>open({...r,kind:calc.switchTo,home:''},true)}>Switch to {stay?'On-Call':'Stay-Over'} with these details</button>}</div>}
+ {calc.issue&&<div className="timing" role="alert">{calc.issue}{calc.switchTo&&<button type="button" onClick={()=>open({...r,kind:calc.switchTo,home:''},true)}>Switch to Stay-Over with these details</button>}</div>}
  <div className="actions">{!manager&&!notice&&<div className="submissionNote">Only supervisors can review or correct submitted entries.</div>}<span role="status" className={notice.endsWith('saved.')?'success':'warn'}>{notice.endsWith('saved.')&&<CheckCircle2/>}{notice}</span><button type="button" disabled={busy} onClick={()=>update(blank())}>{r.id?'Cancel':'Clear'}</button><button className="primary" disabled={busy||!!calc.issue}><Save/>{busy?'Saving…':r.id?'Save Changes':(manager?'Save ':'Submit ')+label}</button></div>
  </form></section></>}
  {home&&!demo&&role==='owner'&&<button className="previewBtn" onClick={()=>{M(true);P(true);X([]);Q('');N('');F(prev=>Object.fromEntries(Object.entries(prev).filter(([k])=>k.startsWith('live'))));window.scrollTo(0,0)}}><UserRound/>Preview as operator</button>}
