@@ -6,7 +6,8 @@
   "scripts": {
     "build": "node equipment/build.mjs",
     "start": "node boot.mjs",
-    "test": "node test.mjs"
+    "test": "node test.mjs",
+    "prebuild": "node -e \"const fs=require('node:fs');if(!fs.existsSync('equipment/build.mjs')){fs.mkdirSync('equipment',{recursive:true});for(const file of ['build.mjs','catalog.json','route.ts','shared.ts','Supplies.tsx','supplies.css'])fs.copyFileSync(file,'equipment/'+file);console.log('Equipment files ready')}\""
   },
   "dependencies": {
     "express": "^5.1.0",
