@@ -1,3 +1,5 @@
+import TruckInspections from '../TruckInspections'
+import {ClipboardCheck} from 'lucide-react'
 import React,{useState,useEffect} from 'react'
 import {PackageMinus,ClipboardPlus,Inbox,Plus,Trash2,Check,LockKeyhole,ShoppingCart,Wrench,PackagePlus} from 'lucide-react'
 import {groups,items,units,states,central,isPublic} from './shared'
@@ -51,10 +53,10 @@ export default function Supplies({staff}:{staff:boolean}){
  const visible=rows.filter(r=>(!area||area===r.region)&&(!filter||filter===r.kind))
  return <div className="eq">
  <div className="eqrow"><div className="entryHeading"><div className="kicker"><i/><i/><i/>Regions 3 &amp; 4</div><h1>{staff?'Equipment & Supplies':'Equipment & Supply Requests'}</h1></div>
- {staff&&<div className="eqtabs">{[[taken,PackageMinus,'Supplies taken'],[request,ClipboardPlus,'Report'],[order,ShoppingCart,'Orders'],['Log',Inbox,'Log']].map(([k,Icon,label]:any)=><button key={k} disabled={busy} aria-pressed={k===tab||k===request&&damage} onClick={()=>go(k)}><Icon/>{label}{k==='Log'&&count>0&&<b>{count}</b>}</button>)}</div>}</div>
+ {staff&&<div className="eqtabs">{[[taken,PackageMinus,'Supplies taken'],[request,ClipboardPlus,'Report'],[order,ShoppingCart,'Orders'],['Log',Inbox,'Log'],['Inspections',ClipboardCheck,'Truck inspections']].map(([k,Icon,label]:any)=><button key={k} disabled={busy} aria-pressed={k===tab||k===request&&damage} onClick={()=>go(k)}><Icon/>{label}{k==='Log'&&count>0&&<b>{count}</b>}</button>)}</div>}</div>
  {message&&<div className="eqmsg" role="status">{message}</div>}
  {staff&&error&&<div className="eqmsg" role="alert">{error}</div>}
- {log?<section className="panel"><div className="eqrow"><h2><Inbox/>Supervisor log</h2><button onClick={()=>V(x=>x+1)}>Refresh</button></div>
+ {staff&&tab==='Inspections'?<TruckInspections/>:log?<section className="panel"><div className="eqrow"><h2><Inbox/>Supervisor log</h2><button onClick={()=>V(x=>x+1)}>Refresh</button></div>
  <div className="eqrow filters"><select aria-label="Region filter" value={area} onChange={e=>A(e.target.value)}><option value="">Both regions</option><option value="3">Region 3</option><option value="4">Region 4</option></select><select aria-label="Type filter" value={filter} onChange={e=>F(e.target.value)}><option value="">All entries</option>{Object.keys(states).map(s=><option key={s}>{s}</option>)}</select></div>
  {!error&&!visible.length&&<p>No matching entries.</p>}
  {visible.map(r=><article key={r.id}><div className="eqrow"><strong>{r.kind} · Region {r.region}{r.truck?' · Truck '+r.truck:''}</strong>

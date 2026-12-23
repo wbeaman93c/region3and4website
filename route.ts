@@ -1,3 +1,4 @@
+import {inspections} from '../truckRoute'
 import {account,manager,sql,validPost,deny,reply} from '../app/api/auth'
 import {states,units,items,isPublic} from './shared'
 import {randomUUID} from 'node:crypto'
@@ -19,6 +20,7 @@ export async function POST(req:Request){
  if(!b||typeof b!=='object'||Array.isArray(b))return deny(400)
  const user=await account(req)
  const staff=manager(user)
+ if(typeof b.action==='string'&&b.action.startsWith('inspection'))return staff?inspections(b,String(user!.uid)):deny()
  const now=new Date().toISOString()
  if(b.action==='status'){
   if(!staff)return deny()
